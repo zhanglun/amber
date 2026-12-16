@@ -4,6 +4,7 @@ import { Readability } from "@mozilla/readability";
 import TurndownService from "turndown";
 import { parseHTML } from "linkedom";
 import { convertResidualTables } from "./markdown-table-fallback.js";
+import { captureTweet } from "./x-source.js";
 
 // dino 的 CaptureOptions 类型未暴露 realChromeDefaults，但内部 FetchHtmlOptions
 // 支持该字段（capture() 通过 { ...options } 透传）。补全类型声明，避免类型断言。
@@ -161,6 +162,9 @@ export async function readabilityFallback(
 /** 采集来源：用 dino 抓取并归一为 RawCapture。 */
 export class DinoSource implements Source {
   async capture(input: string): Promise<RawCapture> {
+    const tweet = await captureTweet(input);
+    if (tweet) return tweet;
+
     let dinoResult: RawCapture | null = null;
     let dinoError: Error | null = null;
     try {
