@@ -12,23 +12,29 @@ export const importCommand = defineCommand({
     const { importService, readService, deleteCapture, dataDir, dispose } = buildServices();
     const spin = p.spinner();
     const onProgress = (msg: string) => spin.message(msg);
-    spin.start(`Importing ${args.url}`);
+    // Share text from apps wraps the URL ("96 【title】 😆 code 😆 https://..."); extract it.
+    const matched = args.url.match(/https?:\/\/\S+/);
+    const url = matched ? matched[0] : args.url;
+    spin.start(`Importing ${url}`);
     try {
+      if (!matched) {
+        throw new Error(`No URL found in input. Paste the page URL (quoted, or the full share text).`);
+      }
       let id: string;
       if (args.force) {
-        const existing = await readService.findBySourceUrl(args.url);
+        const existing = await readService.findBySourceUrl(url);
         if (existing) {
           await deleteCapture(existing.id);
-          id = await importService.run(args.url, {
+          id = await importService.run(url, {
             forceId: existing.id,
             initialInboxAt: existing.inboxAt ?? null,
             onProgress,
           });
         } else {
-          id = await importService.run(args.url, { onProgress });
+          id = await importService.run(url, { onProgress });
         }
       } else {
-        id = await importService.run(args.url, { onProgress });
+        id = await importService.run(url, { onProgress });
       }
 
       spin.stop(`Imported as ${id}`);
