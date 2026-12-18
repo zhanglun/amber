@@ -11,6 +11,7 @@ import { migrateBlobRefsCommand } from "./commands/migrate-blob-refs.js";
 import { optimizeImagesCommand } from "./commands/optimize-images.js";
 import { tagCommand } from "./commands/tag.js";
 import { doctorCommand } from "./commands/doctor.js";
+import { dbCheckCommand } from "./commands/db-check.js";
 
 const main = defineCommand({
   meta: { name: "amber", description: "Personal Knowledge Pipeline" },
@@ -25,6 +26,10 @@ const main = defineCommand({
     "optimize-images": optimizeImagesCommand,
     tag: tagCommand,
     doctor: doctorCommand,
+    db: defineCommand({
+      meta: { name: "db", description: "Check the configured PostgreSQL database" },
+      subCommands: { check: dbCheckCommand },
+    }),
   },
 });
 

@@ -11,6 +11,7 @@ Personal Knowledge Pipeline — 把网页文章保存到本地，离线阅读、
 - `amber reimport <id>` — 重新抓取某条内容（更新正文）
 - `amber migrate` — 将文件存储数据迁移到 PostgreSQL
 - `amber doctor` — 检查（缺失时自动安装）抓取动态站点所需的浏览器
+- `amber db check` — 只读检查 PostgreSQL 连接、Schema 和记录数
 
 ## 快速开始（文件存储，零配置）
 
@@ -60,6 +61,16 @@ Amber 默认使用本地文件存储，零配置。两种存储后端可按需�
 pnpm test          # 运行所有测试
 pnpm typecheck     # TypeScript 类型检查
 ```
+
+### 数据库检查
+
+配置好根目录 `.env` 的 `DATABASE_URL` 后运行：
+
+```bash
+pnpm amber db check
+```
+
+该命令只执行只读 SQL，不会修改数据；会检查数据库连接、`Capture` 表、必需字段和记录数。数据库不可达或表结构未初始化时会以非零状态退出。
 
 ### 集成测试（PostgreSQL）
 
